@@ -2,38 +2,43 @@
 
 Single-page homepage for a fictional design studio. Vanilla HTML/CSS/JS, no build step.
 
-Open `index.html` directly in a browser, or serve with `python3 -m http.server`.
+Open `public/index.html` directly in a browser, or serve it with `python3 -m http.server` from `public/`.
 
 ## Deploy
 
-The site is published with **GitHub Pages** from the `main` branch (root path). Any push to `main` redeploys automatically within a minute or so.
+The site is deployed to **Cloudflare Workers** (static assets) via GitHub Actions. Any push to `main` — or a manual "Run workflow" from the Actions tab — builds and deploys automatically in seconds.
 
-- **Live site:** https://edunetai.github.io/designco-homepage/
-- HTTPS is enforced.
+- **Live site:** https://designco-homepage.diepho.workers.dev/
+- Site files live in `public/`, served by the `assets` directory in `wrangler.jsonc`.
+
+### How it works
+
+`.github/workflows/deploy.yml` runs on push to `main`:
+
+1. Checks out the repo and installs wrangler
+2. Runs `wrangler deploy`, which uploads `public/` as Worker static assets
+
+### Required secrets
+
+Configure these in **Settings → Secrets and variables → Actions**:
+
+| Secret | Description |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | API token with the "Edit Cloudflare Workers" template (dash.cloudflare.com → My Profile → API Tokens) |
+| `CLOUDFLARE_ACCOUNT_ID` | 32-character account ID from the Cloudflare dashboard |
+
+### Deploying manually
+
+```sh
+npm install -g wrangler
+wrangler login        # or set CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID
+wrangler deploy
+```
 
 ### Custom domain
 
-1. **Tell GitHub the domain** (from the repo root, requires `gh` auth with `repo` scope):
+1. Add the domain in the Cloudflare dashboard: **Workers & Pages → designco-homepage → Settings → Domains & Routes → Add**, or if the domain is on Cloudflare DNS, `wrangler` can attach it automatically.
+2. If DNS is elsewhere, create a `CNAME` for your hostname pointing at `designco-homepage.diepho.workers.dev`.
+3. Cloudflare provisions TLS automatically — usually within minutes.
 
-   ```sh
-   gh api repos/edunetai/designco-homepage/pages -X POST \
-     -f cname=studiomeridian.com
-   ```
-
-   This commits a `CNAME` file and registers the domain with Pages.
-
-2. **Point DNS at GitHub Pages** (at your registrar / DNS provider):
-
-   | Record | Name | Value |
-   |---|---|---|
-   | A | `@` (apex) | `185.199.108.153` |
-   | A | `@` (apex) | `185.199.109.153` |
-   | A | `@` (apex) | `185.199.110.153` |
-   | A | `@` (apex) | `185.199.111.153` |
-   | CNAME | `www` | `edunetai.github.io` |
-
-   (Use ALIAS/ANAME instead of A records if your provider supports it.)
-
-3. **Wait for DNS + TLS.** GitHub issues a Let's Encrypt certificate once DNS verifies — minutes to a few hours. Then check **Settings → Pages** until it shows the domain as active, and enable *Enforce HTTPS* (usually automatic).
-
-Note: Pages on private repos requires a paid plan; this repo is public for that reason.
+Note: this project previously used GitHub Pages (disabled); Workers replaced it so deploys are instant and the same pipeline serves future dynamic Worker logic.
