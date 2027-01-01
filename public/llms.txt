@@ -18,4 +18,9 @@ Studio Meridian is an independent graphic and product design studio based in San
 
 ## Site
 
-- Homepage: https://studiomeridian.cyanroof.com/
+- [Homepage](https://studiomeridian.cyanroof.com/)
+- [Services](https://studiomeridian.cyanroof.com/#services)
+- [Selected work](https://studiomeridian.cyanroof.com/#work)
+- [About the studio](https://studiomeridian.cyanroof.com/#about)
+- [Testimonials](https://studiomeridian.cyanroof.com/#testimonials)
+- [Contact](https://studiomeridian.cyanroof.com/#contact)
