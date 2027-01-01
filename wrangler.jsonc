@@ -3,6 +3,8 @@
   "name": "designco-homepage",
   "compatibility_date": "2026-12-31",
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "not_found_handling": "none",
+    "html_handling": "auto-trailing-slash"
   }
 }
